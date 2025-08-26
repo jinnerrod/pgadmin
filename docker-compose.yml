@@ -1,0 +1,33 @@
+    version: '3.7' # O la versión que prefieras
+    services:
+      db: # Servicio de PostgreSQL
+        image: postgres:latest # Imagen oficial de PostgreSQL
+        volumes:
+          - postgres_data:/var/lib/postgresql/data/ # Mantiene los datos de la base de datos
+        environment:
+          POSTGRES_DB: mydatabase # Nombre de la base de datos por defecto
+          POSTGRES_USER: myuser # Usuario de la base de datos por defecto
+          POSTGRES_PASSWORD: mypassword # Contraseña del usuario por defecto
+        ports:
+          - "5432:5432" # Mapea el puerto 5432 del contenedor al host
+        networks:
+          - pgnetwork
+
+      pgadmin: # Servicio de pgAdmin
+        image: dpage/pgadmin4 # Imagen oficial de pgAdmin4
+        environment:
+          PGADMIN_DEFAULT_EMAIL: admin@example.com # Email para el login de pgAdmin
+          PGADMIN_DEFAULT_PASSWORD: admin # Contraseña para el login de pgAdmin
+        ports:
+          - "8080:80" # Mapea el puerto 80 del contenedor al puerto 8080 del host
+        networks:
+          - pgnetwork
+        depends_on: # Asegura que la base de datos se inicie antes que pgAdmin
+          - db
+
+    volumes:
+      postgres_data: # Define el volumen para almacenar los datos de PostgreSQL
+
+    networks:
+      pgnetwork: # Define la red para la comunicación entre contenedores
+        driver: bridge
